@@ -206,16 +206,22 @@ details.setup summary{cursor:pointer;font-weight:700;font-size:12.5px;color:var(
   .rp-filters{display:flex;flex-wrap:wrap;gap:6px 22px;border:1px solid #e1e8ed;border-radius:10px;padding:8px 14px;margin:10px 0 4px;background:#faf7f0}
   .rp-ft{width:100%;font-size:9.5px;font-weight:800;color:#9c6b1f;text-transform:uppercase;letter-spacing:.6px}
   .rp-filters div{font-size:10.5px}.rp-filters span{color:#5b6b7b;margin-right:6px}
-  .rp-sec.brk{break-before:page}
-  .rp-head{border-left:6px solid #b8862f;padding:2px 0 2px 10px;margin:12px 0 8px}
+  .rp-sec{margin-top:6px}
+  .rp-head{border-left:6px solid #b8862f;padding:2px 0 2px 10px;margin:12px 0 8px;break-after:avoid;break-inside:avoid}
   .rp-head h2{font-size:17px;margin:0;font-family:var(--font-h)}.rp-head p{margin:2px 0 0;color:#5b6b7b;font-size:10px}
   .rp-sec .card{box-shadow:none;break-inside:avoid;padding:10px 12px;border-radius:10px}
   .rp-sec .grid{gap:10px}
   .rp-sec .kpis{grid-template-columns:repeat(6,1fr)}
-  .rp-sec .grid.g2,.rp-sec .grid.g3{display:block;font-size:0}
-  .rp-sec .grid.g2>.card,.rp-sec .grid.g3>.card{display:inline-block;vertical-align:top;width:calc(50% - 5px);margin:0 10px 10px 0;box-sizing:border-box;font-size:11px}
-  .rp-sec .grid.g2>.card:nth-child(2n),.rp-sec .grid.g3>.card:nth-child(2n){margin-right:0}
-  .rp-sec .grid.g2>.span2,.rp-sec .grid.g3>.span2{width:100%;margin-right:0}
+  /* cards are floated in two columns: each card is placed in the first free spot, so pages stay full */
+  .rp-sec .grid.g2,.rp-sec .grid.g3{display:block}
+  .rp-sec .grid.g2:after,.rp-sec .grid.g3:after{content:"";display:block;clear:both}
+  .rp-sec .grid.g2>.card,.rp-sec .grid.g3>.card{float:left;width:calc(50% - 5px);margin:0 10px 10px 0;break-inside:avoid;box-sizing:border-box}
+  .rp-sec .grid.g2>.card:nth-child(even),.rp-sec .grid.g3>.card:nth-child(even){margin-right:0}
+  .rp-sec .grid.g2>.span2,.rp-sec .grid.g3>.span2{float:none;clear:both;width:100%;margin-right:0}
+  .rp-sec .grid.kpis{margin-bottom:10px}
+  .rp-sec .card.rp-flow{break-inside:auto}
+  .rp-sec table.t thead{display:table-header-group}
+  .rp-sec .insights li{break-inside:avoid}
   .rp-sec .kpi .v{font-size:19px}.rp-sec .kpi .l{font-size:9.5px}.rp-sec .kpi .s{font-size:9.5px}
   .rp-sec .card h3{font-size:12.5px}.rp-sec .card .hint{font-size:9.5px;margin-bottom:6px}
   .rp-sec .chart{max-width:520px;margin:0 auto}
@@ -226,6 +232,7 @@ details.setup summary{cursor:pointer;font-weight:700;font-size:12.5px;color:var(
   .rp-sec .insights li{font-size:10px;padding:5px 9px;margin-bottom:5px}
   .rp-trunc{font-size:9px;color:#5b6b7b;margin:4px 0 0}
 }
+@media print{.rp-sec .grid.g2>.card.rp-flow,.rp-sec .grid.g3>.card.rp-flow{break-inside:auto}}
 
 </style>
 </head>
@@ -1323,6 +1330,7 @@ function buildReport() {
       const desc = (tmp.querySelector('.page-head p') || {}).textContent || '';
       tmp.querySelectorAll('.page-head,.filter-row,.tbl-tools,.pager,button,select,input,[data-mount],.info').forEach(el => el.remove());
       if (BM()) tmp.querySelectorAll('[data-admin]').forEach(el => el.remove());
+      tmp.querySelectorAll('.card').forEach(cd => { if (cd.querySelector('table.t,ul.insights')) cd.classList.add('rp-flow'); });
       tmp.querySelectorAll('[id]').forEach(el => el.removeAttribute('id')); tmp.querySelectorAll('[data-tip]').forEach(el => el.removeAttribute('data-tip'));
       body += `<section class="rp-sec ${i ? 'brk' : ''}"><div class="rp-head"><h2>${esc(pg.l)}</h2><p>${esc(desc)}</p></div>${tmp.innerHTML}</section>`;
     });
